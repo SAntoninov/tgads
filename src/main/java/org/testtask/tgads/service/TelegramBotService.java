@@ -25,16 +25,48 @@ public class TelegramBotService {
     @Value("${telegram.bot.webapp-url}")
     private String webAppUrl;
 
+    private final org.testtask.tgads.repository.UserRepository userRepository;
     private TelegramBot bot;
 
     @PostConstruct
     public void init() {
         if (botToken != null && !botToken.equals("your-bot-token-here")) {
             this.bot = new TelegramBot(botToken);
-            log.info("Telegram bot initialized");
+            
+            this.bot.setUpdatesListener(updates -> {
+                for (com.pengrad.telegrambot.model.Update update : updates) {
+                    if (update.message() != null && update.message().text() != null) {
+                        String text = update.message().text();
+                        Long chatId = update.message().chat().id();
+                        
+                        if ("/start".equals(text)) {
+                            handleStartCommand(chatId, update.message().from());
+                        }
+                    }
+                }
+                return com.pengrad.telegrambot.UpdatesListener.CONFIRMED_UPDATES_ALL;
+            });
+            
+            log.info("Telegram bot initialized with updates listener");
         } else {
             log.warn("Telegram bot token not configured, bot disabled");
         }
+    }
+
+    private void handleStartCommand(Long chatId, com.pengrad.telegrambot.model.User telegramUser) {
+        // Register user if not exists
+        if (!userRepository.existsByTelegramId(telegramUser.id())) {
+            org.testtask.tgads.entity.User newUser = org.testtask.tgads.entity.User.builder()
+                    .telegramId(telegramUser.id())
+                    .username(telegramUser.username())
+                    .firstName(telegramUser.firstName())
+                    .lastName(telegramUser.lastName())
+                    .build();
+            userRepository.save(newUser);
+            log.info("New user registered via bot: {}", telegramUser.id());
+        }
+        
+        sendWelcomeMessage(chatId, telegramUser.firstName());
     }
 
     /**
