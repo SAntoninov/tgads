@@ -17,6 +17,12 @@ spring:
         format_sql: false
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+logging:
+  level:
+    org.hibernate.SQL: INFO
+    org.hibernate.type.descriptor.sql.BasicBinder: INFO
+    org.testtask.tgads: DEBUG
+
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -26,7 +32,7 @@ spring:
 telegram:
   bot:
     token: 8096264037:AAGH5JUXY4KSArf1WLrXq29wSOoQlSQ7gRQ
-    webapp-url: https://wnkni-92-36-83-170.a.free.pinggy.link
+    webapp-url: https://yylty-92-36-83-170.a.free.pinggy.link
     admin-id: 914409748
 
 # Server Configuration
@@ -34,7 +40,4 @@ server:
   port: 8080
 
 # Logging
-logging:
-  level:
-    org.testtask.tgads: DEBUG
-    org.hibernate.SQL: DEBUG
+# Logging configurations merged above

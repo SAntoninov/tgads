@@ -24,6 +24,7 @@ public class AdsSet {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "campaign_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Campaign campaign;
 
     @Column(name = "text", nullable = false, length = 180)

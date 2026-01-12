@@ -44,6 +44,7 @@ public class Campaign {
 
     @OneToMany(mappedBy = "campaign", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private List<AdsSet> adsSets = new ArrayList<>();
 
     @PrePersist
