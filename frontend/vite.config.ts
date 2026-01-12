@@ -11,8 +11,16 @@ export default defineConfig({
     },
     server: {
         port: 3000,
-        host: true,
-        allowedHosts: ['qibfy-92-36-83-170.a.free.pinggy.link', '.pinggy.link'],
+        host: true, // Listen on all addresses
+        allowedHosts: [
+            'wnkni-92-36-83-170.a.free.pinggy.link',
+            '.pinggy.link',
+            'localhost'
+        ],
+        hmr: {
+            // Fix for WebSocket over tunnel
+            clientPort: 443
+        },
         proxy: {
             '/api': {
                 target: 'http://localhost:8080',

@@ -17,6 +17,7 @@ interface UserState {
     error: string | null;
 
     authenticate: (telegramId: number, username?: string, firstName?: string) => Promise<void>;
+    authenticateDev: () => Promise<void>;
     fetchUser: () => Promise<void>;
     addBalance: (amount: number) => Promise<void>;
     setUser: (user: User | null) => void;
@@ -53,6 +54,27 @@ export const useUserStore = create<UserState>((set, get) => ({
             console.error('Auth error:', error);
             set({ error: 'Ошибка аутентификации', isLoading: false });
         }
+    },
+
+    authenticateDev: async () => {
+        const devUser: User = {
+            id: 1,
+            telegramId: 100, // Developer ID
+            username: 'dev_user',
+            firstName: 'Developer',
+            balance: 10000,
+            isAdmin: true
+        };
+        // Also try to register this user on backend silently
+        try {
+            await fetch(`${API_BASE}/auth/telegram/simple`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ telegramId: 100, username: 'dev_user', firstName: 'Developer' })
+            });
+        } catch (e) { console.error('Dev auth sync failed', e); }
+
+        set({ user: devUser, isLoading: false });
     },
 
     fetchUser: async () => {

@@ -32,6 +32,9 @@ function App() {
                 tgUser.username || undefined,
                 tgUser.first_name
             )
+        } else {
+            // If no Telegram user, use Dev/Mock user
+            useUserStore.getState().authenticateDev()
         }
     }, [tg, tgUser, authenticate])
 
@@ -40,6 +43,20 @@ function App() {
             <div className="loading-screen">
                 <div className="spinner"></div>
                 <p>Загрузка...</p>
+                <button
+                    onClick={() => useUserStore.setState({ isLoading: false })}
+                    style={{
+                        marginTop: 20,
+                        padding: '10px 20px',
+                        background: 'transparent',
+                        border: '1px solid #666',
+                        color: '#fff',
+                        borderRadius: 8,
+                        cursor: 'pointer'
+                    }}
+                >
+                    Отмена загрузки (Debug)
+                </button>
             </div>
         )
     }
