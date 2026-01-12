@@ -12,6 +12,7 @@ export default defineConfig({
     server: {
         port: 3000,
         host: true,
+        allowedHosts: ['qibfy-92-36-83-170.a.free.pinggy.link', '.pinggy.link'],
         proxy: {
             '/api': {
                 target: 'http://localhost:8080',
