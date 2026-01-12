@@ -10,7 +10,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
     show-sql: false
     properties:
       hibernate:
@@ -25,8 +25,8 @@ spring:
 # Telegram Bot Configuration
 telegram:
   bot:
-    token: ${BOT_TOKEN:your-bot-token-here}
-    webapp-url: ${WEBAPP_URL:https://your-mini-app-url.com}
+    token: 8096264037:AAGH5JUXY4KSArf1WLrXq29wSOoQlSQ7gRQ
+    webapp-url: https://qibfy-92-36-83-170.a.free.pinggy.link
 
 # Server Configuration
 server:
