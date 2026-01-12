@@ -50,6 +50,11 @@ public class AdsSetService {
         return saved;
     }
 
+    @org.springframework.beans.factory.annotation.Value("${telegram.bot.admin-id}")
+    private Long adminId;
+
+    private final TelegramBotService telegramBotService;
+
     @Transactional
     public AdsSet submitForModeration(Long adsSetId) {
         AdsSet adsSet = getAdsSetById(adsSetId);
@@ -59,8 +64,16 @@ public class AdsSetService {
         }
         
         adsSet.setStatus("on_moderation");
+        AdsSet saved = adsSetRepository.save(adsSet);
         log.info("Ads set {} submitted for moderation", adsSetId);
-        return adsSetRepository.save(adsSet);
+        
+        // Notify admin
+        if (adminId != null) {
+            telegramBotService.sendModerationRequestToAdmin(adminId, saved.getId(),
+                    saved.getCampaign().getName(), saved.getText(), saved.getImageFileId());
+        }
+        
+        return saved;
     }
 
     public AdsSet getAdsSetById(Long id) {
