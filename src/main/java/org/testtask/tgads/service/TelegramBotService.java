@@ -35,6 +35,7 @@ public class TelegramBotService {
             
             this.bot.setUpdatesListener(updates -> {
                 for (com.pengrad.telegrambot.model.Update update : updates) {
+                    // Handle text messages
                     if (update.message() != null && update.message().text() != null) {
                         String text = update.message().text();
                         Long chatId = update.message().chat().id();
@@ -42,6 +43,11 @@ public class TelegramBotService {
                         if ("/start".equals(text)) {
                             handleStartCommand(chatId, update.message().from());
                         }
+                    }
+                    
+                    // Handle callback queries (buttons)
+                    if (update.callbackQuery() != null) {
+                        handleCallbackQuery(update.callbackQuery());
                     }
                 }
                 return com.pengrad.telegrambot.UpdatesListener.CONFIRMED_UPDATES_ALL;
@@ -200,6 +206,57 @@ public class TelegramBotService {
             }
         } catch (Exception e) {
             log.error("Error sending moderation request", e);
+        }
+    }
+
+    private org.testtask.tgads.service.ModerationService moderationService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setModerationService(@org.springframework.context.annotation.Lazy org.testtask.tgads.service.ModerationService moderationService) {
+        this.moderationService = moderationService;
+    }
+
+    private void handleCallbackQuery(com.pengrad.telegrambot.model.CallbackQuery callbackQuery) {
+        String data = callbackQuery.data();
+        Long chatId = callbackQuery.message().chat().id();
+        Integer messageId = callbackQuery.message().messageId();
+        
+        try {
+            if (data.startsWith("approve_")) {
+                Long adsSetId = Long.parseLong(data.substring("approve_".length()));
+                moderationService.approveAdsSet(adsSetId);
+                answerCallback(callbackQuery.id(), "✅ Адсет одобрен");
+                editMessage(chatId, messageId, "✅ Адсет #" + adsSetId + " одобрен!");
+            } else if (data.startsWith("reject_")) {
+                Long adsSetId = Long.parseLong(data.substring("reject_".length()));
+                moderationService.rejectAdsSet(adsSetId, "Нарушение правил (авто-ответ)"); // Simplified for MVP
+                answerCallback(callbackQuery.id(), "❌ Адсет отклонен");
+                editMessage(chatId, messageId, "❌ Адсет #" + adsSetId + " отклонен.");
+            } else if (data.startsWith("revision_")) {
+                Long adsSetId = Long.parseLong(data.substring("revision_".length()));
+                moderationService.requestRevision(adsSetId, "Исправьте текст (авто-ответ)"); // Simplified for MVP
+                answerCallback(callbackQuery.id(), "✏️ Отправлен на доработку");
+                editMessage(chatId, messageId, "✏️ Адсет #" + adsSetId + " отправлен на доработку.");
+            }
+        } catch (Exception e) {
+            log.error("Error handling callback", e);
+            answerCallback(callbackQuery.id(), "Ошибка обработки");
+        }
+    }
+
+    private void answerCallback(String callbackQueryId, String text) {
+        try {
+            bot.execute(new com.pengrad.telegrambot.request.AnswerCallbackQuery(callbackQueryId).text(text));
+        } catch (Exception e) {
+            log.error("Error answering callback", e);
+        }
+    }
+
+    private void editMessage(Long chatId, Integer messageId, String text) {
+        try {
+            bot.execute(new com.pengrad.telegrambot.request.EditMessageText(chatId, messageId, text));
+        } catch (Exception e) {
+            log.error("Error editing message", e);
         }
     }
 
