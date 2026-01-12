@@ -20,6 +20,9 @@ public class TicketService {
     private final UserRepository userRepository;
     private final TelegramBotService telegramBotService;
 
+    @org.springframework.beans.factory.annotation.Value("${telegram.bot.admin-id}")
+    private Long adminId;
+
     @Transactional
     public Ticket createTicket(Long telegramId, String subject, String message) {
         User user = userRepository.findByTelegramId(telegramId)
@@ -34,6 +37,16 @@ public class TicketService {
 
         Ticket saved = ticketRepository.save(ticket);
         log.info("Created ticket {} for user {}", saved.getId(), telegramId);
+        
+        // Notify admin
+        if (adminId != null) {
+            telegramBotService.sendSupportNotification(adminId, 
+                "🆕 Новый тикет #" + saved.getId() + "\n" +
+                "От: @" + (user.getUsername() != null ? user.getUsername() : user.getTelegramId()) + "\n" +
+                "Тема: " + subject + "\n" +
+                "Сообщение: " + message);
+        }
+        
         return saved;
     }
 
