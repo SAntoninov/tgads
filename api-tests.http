@@ -1,0 +1,235 @@
+### Telegram Ads API Tests
+### Base URL: http://localhost:8080
+
+### ==================== AUTH ====================
+
+### Simple Auth - Create/Get user by Telegram ID
+POST http://localhost:8080/api/auth/telegram/simple
+Content-Type: application/json
+
+{
+  "telegramId": 123456789,
+  "username": "testuser",
+  "firstName": "Test"
+}
+
+### ==================== USER ====================
+
+### Get current user
+GET http://localhost:8080/api/user/me
+X-Telegram-Id: 123456789
+
+### Get user balance
+GET http://localhost:8080/api/user/balance
+X-Telegram-Id: 123456789
+
+### Add balance (top-up)
+POST http://localhost:8080/api/user/balance/add
+Content-Type: application/json
+X-Telegram-Id: 123456789
+
+{
+  "amount": 1000.00
+}
+
+### ==================== CAMPAIGNS ====================
+
+### Create campaign
+POST http://localhost:8080/api/campaigns
+Content-Type: application/json
+X-Telegram-Id: 123456789
+
+{
+  "name": "Моя первая рекламная кампания",
+  "totalBudget": 500.00
+}
+
+### Get my campaigns
+GET http://localhost:8080/api/campaigns
+X-Telegram-Id: 123456789
+
+### Get campaign by ID
+GET http://localhost:8080/api/campaigns/1
+
+### Update campaign
+PUT http://localhost:8080/api/campaigns/1
+Content-Type: application/json
+
+{
+  "name": "Обновленное название кампании",
+  "totalBudget": 750.00,
+  "status": "active"
+}
+
+### Delete campaign
+DELETE http://localhost:8080/api/campaigns/1
+
+### ==================== ADS SETS ====================
+
+### Create ads set for campaign
+POST http://localhost:8080/api/campaigns/1/adsets
+Content-Type: application/json
+
+{
+  "text": "Лучший продукт для вашего бизнеса! Попробуйте прямо сейчас.",
+  "imageFileId": "AgACAgIAAxkBAAIBZ2X...",
+  "ctaText": "Узнать больше",
+  "ctaUrl": "https://example.com/product",
+  "targetingAgeFrom": 18,
+  "targetingAgeTo": 45,
+  "targetingGender": "all",
+  "interests": ["бизнес", "технологии", "маркетинг"]
+}
+
+### Get my ads sets
+GET http://localhost:8080/api/adsets/my
+X-Telegram-Id: 123456789
+
+### Get ads sets by campaign
+GET http://localhost:8080/api/campaigns/1/adsets
+
+### Get ads set by ID
+GET http://localhost:8080/api/adsets/1
+
+### Update ads set
+PUT http://localhost:8080/api/adsets/1
+Content-Type: application/json
+
+{
+  "text": "Обновленный текст рекламы - максимум 180 символов!",
+  "targetingAgeFrom": 25,
+  "targetingAgeTo": 55,
+  "targetingGender": "male"
+}
+
+### Submit ads set for moderation
+POST http://localhost:8080/api/adsets/1/submit
+
+### Delete ads set
+DELETE http://localhost:8080/api/adsets/1
+
+### ==================== MODERATION (ADMIN) ====================
+
+### Get pending ads sets for moderation
+GET http://localhost:8080/api/admin/adsets/pending
+
+### Approve ads set
+POST http://localhost:8080/api/admin/adsets/1/approve
+
+### Reject ads set
+POST http://localhost:8080/api/admin/adsets/1/reject
+Content-Type: application/json
+
+{
+  "reason": "Текст содержит запрещенный контент"
+}
+
+### Request revision for ads set
+POST http://localhost:8080/api/admin/adsets/1/revision
+Content-Type: application/json
+
+{
+  "comment": "Пожалуйста, уберите ссылку на конкурента"
+}
+
+### Set user as admin
+POST http://localhost:8080/api/admin/users/123456789/admin
+Content-Type: application/json
+
+{
+  "isAdmin": true
+}
+
+### ==================== TICKETS (SUPPORT) ====================
+
+### Create support ticket
+POST http://localhost:8080/api/tickets
+Content-Type: application/json
+X-Telegram-Id: 123456789
+
+{
+  "subject": "Проблема с модерацией",
+  "message": "Мой адсет отклонён без объяснения причины. Прошу разобраться."
+}
+
+### Get my tickets
+GET http://localhost:8080/api/tickets/my
+X-Telegram-Id: 123456789
+
+### Get ticket by ID
+GET http://localhost:8080/api/tickets/1
+
+### ==================== ADMIN TICKETS ====================
+
+### Get all tickets (admin)
+GET http://localhost:8080/api/admin/tickets
+
+### Get open tickets (admin)
+GET http://localhost:8080/api/admin/tickets/open
+
+### Reply to ticket (admin)
+POST http://localhost:8080/api/admin/tickets/1/reply
+Content-Type: application/json
+
+{
+  "reply": "Ваш адсет был отклонён из-за нарушения правил. Подробности в комментарии модератора."
+}
+
+### Update ticket status (admin)
+PUT http://localhost:8080/api/admin/tickets/1/status
+Content-Type: application/json
+
+{
+  "status": "closed"
+}
+
+### ==================== FULL FLOW TEST ====================
+
+### Step 1: Create user
+POST http://localhost:8080/api/auth/telegram/simple
+Content-Type: application/json
+
+{
+  "telegramId": 987654321,
+  "username": "advertiser",
+  "firstName": "Рекламодатель"
+}
+
+### Step 2: Add balance
+POST http://localhost:8080/api/user/balance/add
+Content-Type: application/json
+X-Telegram-Id: 987654321
+
+{
+  "amount": 5000.00
+}
+
+### Step 3: Create campaign
+POST http://localhost:8080/api/campaigns
+Content-Type: application/json
+X-Telegram-Id: 987654321
+
+{
+  "name": "Летняя акция 2024",
+  "totalBudget": 2000.00
+}
+
+### Step 4: Create ads set (use campaign ID from step 3)
+POST http://localhost:8080/api/campaigns/1/adsets
+Content-Type: application/json
+
+{
+  "text": "🔥 Скидка 50% на всё! Только до конца недели. Успей купить!",
+  "ctaText": "Купить сейчас",
+  "ctaUrl": "https://shop.example.com/sale",
+  "targetingAgeFrom": 18,
+  "targetingAgeTo": 65,
+  "targetingGender": "all",
+  "interests": ["шопинг", "скидки", "распродажа"]
+}
+
+### Step 5: Submit for moderation (use ads set ID from step 4)
+POST http://localhost:8080/api/adsets/1/submit
+
+### Step 6: Admin approves (use ads set ID)
+POST http://localhost:8080/api/admin/adsets/1/approve
