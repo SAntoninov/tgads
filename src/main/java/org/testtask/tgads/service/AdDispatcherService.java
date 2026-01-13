@@ -112,18 +112,30 @@ public class AdDispatcherService {
         // Publish to Channel
         log.info("Publishing ad {} to channel {}", ad.getId(), channel.getTitle());
         
+        com.pengrad.telegrambot.model.request.InlineKeyboardMarkup inlineKeyboard = null;
+        if (ad.getCtaText() != null && ad.getCtaUrl() != null && !ad.getCtaUrl().isEmpty()) {
+            inlineKeyboard = new com.pengrad.telegrambot.model.request.InlineKeyboardMarkup(
+                new com.pengrad.telegrambot.model.request.InlineKeyboardButton(ad.getCtaText()).url(ad.getCtaUrl())
+            );
+        }
+
         if (ad.getImageFileId() != null) {
             SendPhoto request = new SendPhoto(channel.getTelegramChatId(), ad.getImageFileId())
-                    .caption(ad.getText() + "\n\n" + (ad.getCtaText() != null ? ad.getCtaText() + ": " + ad.getCtaUrl() : ""));
+                    .caption(ad.getText());
+            if (inlineKeyboard != null) request.replyMarkup(inlineKeyboard);
             bot.execute(request);
         } else {
-            SendMessage request = new SendMessage(channel.getTelegramChatId(), 
-                    ad.getText() + "\n\n" + (ad.getCtaText() != null ? ad.getCtaText() + ": " + ad.getCtaUrl() : ""));
+            SendMessage request = new SendMessage(channel.getTelegramChatId(), ad.getText());
+            if (inlineKeyboard != null) request.replyMarkup(inlineKeyboard);
             bot.execute(request);
         }
 
         // Update Stats
-        ad.setImpressions(ad.getImpressions() + 100); 
+        // MVP: basic impression count (1 dispatch = 1 post view for now, or estimate channel reach)
+        // User pointed out 100 was confusing. Let's start with 1 (post created).
+        // Ideally we fetch channel subscribers count and add that? 
+        // But for "Impressions" usually means views. 
+        ad.setImpressions(ad.getImpressions() + 1); 
         adsSetRepository.save(ad);
         
         // Pay the channel owner

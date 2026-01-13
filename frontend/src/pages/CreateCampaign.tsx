@@ -85,6 +85,12 @@ export default function CreateCampaign() {
             return
         }
 
+        const urlRegex = /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i;
+        if (ctaUrl && !urlRegex.test(ctaUrl)) {
+            showAlert('Введите корректный URL (http/https)')
+            return
+        }
+
         setIsSubmitting(true)
         const adsSet = await createAdsSet(selectedCampaignId, {
             text: adText.trim(),
