@@ -106,6 +106,11 @@ export default function MyCampaigns() {
                         { impressions: 0, clicks: 0 }
                     )
 
+                    // Check if there is ANY active campaign (to disable others)
+                    const activeCampaign = campaigns.find(c => c.status === 'active');
+                    const isAnyActive = !!activeCampaign;
+                    const isOtherActive = isAnyActive && activeCampaign?.id !== campaign.id;
+
                     return (
                         <div key={campaign.id} className="card">
                             <div className="card-header">
@@ -123,9 +128,23 @@ export default function MyCampaigns() {
                             <div style={{ display: 'flex', gap: '8px', marginTop: '12px', marginBottom: '12px' }}>
                                 {(campaign.status === 'draft' || campaign.status === 'paused') && (
                                     <button
-                                        className="btn btn-primary"
-                                        onClick={() => updateCampaign(campaign.id, { status: 'active' })}
-                                        style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                                        className={`btn ${isOtherActive ? 'btn-disabled' : 'btn-primary'}`}
+                                        onClick={() => {
+                                            if (isOtherActive) {
+                                                alert('Можно запустить только одну кампанию одновременно! Остановите другую, чтобы запустить эту.');
+                                                return;
+                                            }
+                                            updateCampaign(campaign.id, { status: 'active' })
+                                        }}
+                                        disabled={isOtherActive}
+                                        style={{
+                                            padding: '8px 16px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            opacity: isOtherActive ? 0.5 : 1,
+                                            cursor: isOtherActive ? 'not-allowed' : 'pointer'
+                                        }}
                                     >
                                         <Play size={16} /> Запустить
                                     </button>
