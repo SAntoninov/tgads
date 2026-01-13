@@ -45,6 +45,25 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    @Transactional
+    public User deductBalance(Long userId, BigDecimal amount) {
+        User user = getUserById(userId);
+        if (user.getBalance().compareTo(amount) < 0) {
+            throw new RuntimeException("Insufficient balance");
+        }
+        user.setBalance(user.getBalance().subtract(amount));
+        log.info("Deducted {} from balance for user id {}", amount, userId);
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    public User addBalance(Long userId, BigDecimal amount) {
+        User user = getUserById(userId);
+        user.setBalance(user.getBalance().add(amount));
+        log.info("Added {} to balance for user id {}", amount, userId);
+        return userRepository.save(user);
+    }
+
     public BigDecimal getBalance(Long telegramId) {
         return getUserByTelegramId(telegramId).getBalance();
     }
