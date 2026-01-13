@@ -25,6 +25,7 @@ public class ChannelController {
             Channel channel = channelService.addChannel(telegramId, username);
             return ResponseEntity.ok(channel);
         } catch (Exception e) {
+            e.printStackTrace(); // Print full stack trace
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }

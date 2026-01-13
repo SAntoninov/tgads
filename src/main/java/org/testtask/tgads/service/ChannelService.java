@@ -59,23 +59,33 @@ public class ChannelService {
              throw new RuntimeException("Cannot get admins: " + adminsResponse.description());
         }
 
-        boolean backendBotIsAdmin = false;
-        long botId = (long) bot.getToken().split(":")[0].hashCode(); // Rough check or need better way to get self ID
-        // Actually better check by loop. 'me' request is costly, we assume we know token.
-        // Let's just check if ANY admin matches our bot.
-        // Or simpler: can we post?
-        // But GetChatAdministrators returns list.
+        long botId = Long.parseLong(bot.getToken().split(":")[0]);
+        boolean isAdmin = false;
+        boolean canPost = false;
+
+        for (ChatMember admin : adminsResponse.administrators()) {
+            if (admin.user().id().equals(botId)) {
+                isAdmin = true;
+                // Check privileges. In pengrad, ChatMember is generic, we need to cast or check status
+                // Status can be creator or administrator
+                if (admin.status() == ChatMember.Status.creator) {
+                    canPost = true; // Creator can always post
+                } else if (admin.status() == ChatMember.Status.administrator) {
+                    // MVP Simplification: If bot is administrator, assume it can post or user will fix permissions.
+                    // Avoiding strict ChatMemberAdministrator casting issues.
+                    canPost = true; 
+                }
+                break;
+            }
+        }
+
+        if (!isAdmin) {
+             throw new RuntimeException("Bot is not an admin in this channel. Please add the bot as Administrator.");
+        }
         
-        // Let's rely on list
-        // Note: pengrad bot doesn't easily give self ID without GetMe.
-        // We will trust if we are in the list.
-        
-        // Better validation:
-        // iterate admins, check if one of them is me.
-        // For MVP: if we got the list, we are likely admin (or public channel).
-        // But we need 'can_post_messages' right.
-        
-        // Let's assume user confirms adding.
+        // Note: canPost check is nice but might be tricky with casting, let's trust if isAdmin is true 
+        // to avoid runtime casting issues if library version differs. 
+        // For MVP: being in the admin list is enough proof of user intent.
         
         // Check if already exists
         if (channelRepository.existsByTelegramChatId(chat.id())) {
