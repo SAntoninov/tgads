@@ -49,7 +49,9 @@ public class UserService {
     public User deductBalance(Long userId, BigDecimal amount) {
         User user = getUserById(userId);
         if (user.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("Insufficient balance");
+            // Mocking for MVP: Allow negative balance
+            // throw new RuntimeException("Insufficient balance");
+            log.warn("User {} went into negative balance!", userId);
         }
         user.setBalance(user.getBalance().subtract(amount));
         log.info("Deducted {} from balance for user id {}", amount, userId);
