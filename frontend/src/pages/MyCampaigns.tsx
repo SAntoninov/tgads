@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { useUserStore } from '../store/userStore'
 import { useCampaignStore } from '../store/campaignStore'
+import { Play, Pause } from 'lucide-react'
 
 export default function MyCampaigns() {
     const { user } = useUserStore()
-    const { campaigns, adsSets, isLoading, fetchCampaigns, fetchAdsSets } = useCampaignStore()
+    const { campaigns, adsSets, isLoading, fetchCampaigns, fetchAdsSets, updateCampaign } = useCampaignStore()
 
     useEffect(() => {
         if (user) {
@@ -115,6 +116,27 @@ export default function MyCampaigns() {
                                 <span className={`status-badge status-${campaign.status}`}>
                                     {getStatusLabel(campaign.status)}
                                 </span>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '8px', marginTop: '12px', marginBottom: '12px' }}>
+                                {(campaign.status === 'draft' || campaign.status === 'paused') && (
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={() => updateCampaign(campaign.id, { status: 'active' })}
+                                        style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                                    >
+                                        <Play size={16} /> Запустить
+                                    </button>
+                                )}
+                                {campaign.status === 'active' && (
+                                    <button
+                                        className="btn btn-secondary"
+                                        onClick={() => updateCampaign(campaign.id, { status: 'paused' })}
+                                        style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                                    >
+                                        <Pause size={16} /> Пауза
+                                    </button>
+                                )}
                             </div>
 
                             {/* Campaign stats */}

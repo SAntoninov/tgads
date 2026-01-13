@@ -38,6 +38,7 @@ interface CampaignState {
     fetchAdsSets: (telegramId: number) => Promise<void>;
     createAdsSet: (campaignId: number, data: Partial<AdsSet>) => Promise<AdsSet | null>;
     submitForModeration: (adsSetId: number) => Promise<boolean>;
+    updateCampaign: (id: number, data: Partial<Campaign>) => Promise<Campaign | null>;
 }
 
 const API_BASE = '/api';
@@ -86,6 +87,32 @@ export const useCampaignStore = create<CampaignState>((set, get) => ({
             return null;
         } catch (error) {
             console.error('Create campaign error:', error);
+            return null;
+        }
+    },
+
+    updateCampaign: async (id, data) => {
+        try {
+            const response = await fetch(`${API_BASE}/campaigns/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+
+            if (response.ok) {
+                const updatedCampaign = await response.json();
+                set((state) => ({
+                    campaigns: state.campaigns.map((c) =>
+                        c.id === id ? updatedCampaign : c
+                    ),
+                }));
+                return updatedCampaign;
+            }
+            return null;
+        } catch (error) {
+            console.error('Update campaign error:', error);
             return null;
         }
     },

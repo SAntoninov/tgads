@@ -131,10 +131,7 @@ public class AdDispatcherService {
         }
 
         // Update Stats
-        // MVP: basic impression count (1 dispatch = 1 post view for now, or estimate channel reach)
-        // User pointed out 100 was confusing. Let's start with 1 (post created).
-        // Ideally we fetch channel subscribers count and add that? 
-        // But for "Impressions" usually means views. 
+        // Reverted to +1 per dispatch as requested (counting posts, not views/reach)
         ad.setImpressions(ad.getImpressions() + 1); 
         adsSetRepository.save(ad);
         
