@@ -6,6 +6,7 @@ import MyCampaigns from './pages/MyCampaigns'
 import Budget from './pages/Budget'
 import Support from './pages/Support'
 import MyChannels from './pages/MyChannels'
+import AdminDashboard from './pages/AdminDashboard'
 import { useUserStore } from './store/userStore'
 import { useTelegram } from './hooks/useTelegram'
 
@@ -72,6 +73,7 @@ function App() {
                     <Route path="channels" element={<MyChannels />} />
                     <Route path="budget" element={<Budget />} />
                     <Route path="support" element={<Support />} />
+                    <Route path="admin" element={<AdminDashboard />} />
                 </Route>
             </Routes>
         </BrowserRouter>

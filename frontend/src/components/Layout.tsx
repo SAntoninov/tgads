@@ -13,6 +13,10 @@ export default function Layout() {
         { path: '/support', icon: '💬', label: 'Поддержка' },
     ]
 
+    if (user?.isAdmin) {
+        navItems.push({ path: '/admin', icon: '🛡️', label: 'Админ' })
+    }
+
     return (
         <div className="layout">
             {/* Header with user info */}
