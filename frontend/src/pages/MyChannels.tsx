@@ -62,7 +62,7 @@ const MyChannels: React.FC = () => {
                 <div className="form-group">
                     <label className="form-label">Ссылка или Username канала</label>
                     <div style={{ position: 'relative' }}>
-                        <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>@</span>
+                        <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }}>@</span>
                         <input
                             type="text"
                             value={username}

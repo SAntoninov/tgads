@@ -231,5 +231,10 @@ Content-Type: application/json
 ### Step 5: Submit for moderation (use ads set ID from step 4)
 POST http://localhost:8080/api/adsets/1/submit
 
+###
+POST http://localhost:8080/api/debug/make-me-admin
+X-Telegram-Id: 914409748
+Content-Type: application/json
+
 ### Step 6: Admin approves (use ads set ID)
 POST http://localhost:8080/api/admin/adsets/1/approve

@@ -1,0 +1,9 @@
+### Make me Admin
+POST {{baseUrl}}/debug/make-me-admin
+X-Telegram-Id: {{telegramId}}
+Content-Type: application/json
+
+### Run Dispatcher
+POST {{baseUrl}}/admin/dispatch/run
+X-Telegram-Id: {{telegramId}}
+Content-Type: application/json
