@@ -33,6 +33,9 @@ public class AdDispatcherService {
 
     private final Random random = new Random();
 
+    @org.springframework.beans.factory.annotation.Value("${telegram.bot.webapp-url}")
+    private String webappUrl;
+
     // Run every 15 minutes
     @Scheduled(fixedRate = 900000)
     public void scheduledDispatch() {
@@ -64,20 +67,25 @@ public class AdDispatcherService {
 
         for (Channel channel : channels) {
             try {
-                // Pick random ad
-                AdsSet ad = approvedAds.get(random.nextInt(approvedAds.size()));
+                // Pick random ad from ACTIVE campaigns only
+                int attempts = 0;
+                AdsSet ad = null;
+                
+                while (attempts < 10) {
+                    AdsSet candidate = approvedAds.get(random.nextInt(approvedAds.size()));
+                    if ("active".equalsIgnoreCase(candidate.getCampaign().getStatus())) {
+                        ad = candidate;
+                        break;
+                    }
+                    attempts++;
+                }
+
+                if (ad == null) {
+                    log.debug("No ads from ACTIVE campaigns found after attempts");
+                    continue;
+                }
                 
                 // Process in isolated transaction
-                // Note: calling a method in the same class requires self-injection or manual transaction management
-                // For simplicity in MVP, we will rely on repositories and userService being transactional.
-                // But we need to update campaign and user atomically. 
-                // We will create a helper method but since we cant call @Transactional on self easily without aspect setup,
-                // we will extract the logic and accept that if it fails halfway, it might be messy.
-                // BUT the error reported was UnexpectedRollback because dispatchAds WAS transactional.
-                // Removing @Transactional from dispatchAds solves the rollback issue.
-                // The individual repo calls are transactional. The 'userService.deduct' is transactional.
-                // If 'deduct' fails, it rolls back itself.
-                
                 processSingleDispatch(bot, channel, ad);
 
             } catch (Exception e) {
@@ -108,6 +116,10 @@ public class AdDispatcherService {
         // Update Campaign Budget
         campaign.setTotalBudget(campaign.getTotalBudget().subtract(cost));
         campaignRepository.save(campaign);
+        // Generate Tracking URL
+        // If webappUrl ends with slash, remove it? usually config doesn't have it but let's be safe if we concatenate
+        String trackingUrl = (webappUrl.endsWith("/") ? webappUrl : webappUrl + "/") + "api/r/" + ad.getId();
+        log.info("Generated Tracking URL for Ad {}: {}", ad.getId(), trackingUrl);
 
         // Publish to Channel
         log.info("Publishing ad {} to channel {}", ad.getId(), channel.getTitle());
