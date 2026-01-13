@@ -22,4 +22,7 @@ public interface AdsSetRepository extends JpaRepository<AdsSet, Long> {
     
     @Query("SELECT a FROM AdsSet a WHERE a.campaign.user.id = :userId AND a.status = :status")
     List<AdsSet> findByUserIdAndStatus(Long userId, String status);
+
+    @Query("SELECT a FROM AdsSet a JOIN FETCH a.campaign WHERE a.status = :status")
+    List<AdsSet> findWithCampaignByStatus(String status);
 }

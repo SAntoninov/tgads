@@ -13,7 +13,7 @@ export default defineConfig({
         port: 3000,
         host: true, // Listen on all addresses
         allowedHosts: [
-            'uxsbf-92-36-83-170.a.free.pinggy.link',
+            'dgcfc-92-36-83-170.a.free.pinggy.link',
             '.pinggy.link',
             'localhost'
         ],

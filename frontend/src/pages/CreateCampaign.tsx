@@ -33,10 +33,6 @@ export default function CreateCampaign() {
     }, [user, fetchCampaigns])
 
     const handleCreateCampaign = async () => {
-        if (!user || !campaignName.trim()) {
-            showAlert('Введите название кампании')
-            return
-        }
 
         setIsSubmitting(true)
         const campaign = await createCampaign(

@@ -55,35 +55,25 @@ public class AdDispatcherService {
             return;
         }
 
-        // 2. Get Approved Ads
-        List<AdsSet> approvedAds = adsSetRepository.findByStatus("approved");
+        // 2. Get Approved Ads (with Campaign fetched Eagerly)
+        List<AdsSet> approvedAds = adsSetRepository.findWithCampaignByStatus("approved");
         
-        if (approvedAds.isEmpty()) {
-            log.info("No approved ads found");
+        // 3. Filter for ACTIVE campaigns only
+        List<AdsSet> activeAds = approvedAds.stream()
+                .filter(ad -> "active".equalsIgnoreCase(ad.getCampaign().getStatus()))
+                .toList();
+        
+        if (activeAds.isEmpty()) {
+            log.info("No ads from ACTIVE campaigns found (Total approved: {})", approvedAds.size());
             return;
         }
 
-        log.info("Found {} active channels and {} approved ads", channels.size(), approvedAds.size());
+        log.info("Found {} active channels and {} candidate ads (from active campaigns)", channels.size(), activeAds.size());
 
         for (Channel channel : channels) {
             try {
-                // Pick random ad from ACTIVE campaigns only
-                int attempts = 0;
-                AdsSet ad = null;
-                
-                while (attempts < 10) {
-                    AdsSet candidate = approvedAds.get(random.nextInt(approvedAds.size()));
-                    if ("active".equalsIgnoreCase(candidate.getCampaign().getStatus())) {
-                        ad = candidate;
-                        break;
-                    }
-                    attempts++;
-                }
-
-                if (ad == null) {
-                    log.debug("No ads from ACTIVE campaigns found after attempts");
-                    continue;
-                }
+                // Pick random ad from the PRE-FILTERED list
+                AdsSet ad = activeAds.get(random.nextInt(activeAds.size()));
                 
                 // Process in isolated transaction
                 processSingleDispatch(bot, channel, ad);
