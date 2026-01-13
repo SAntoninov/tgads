@@ -22,22 +22,30 @@ public class RedirectController {
 
     @GetMapping("/{id}")
     public void trackClickAndRedirect(@PathVariable Long id, HttpServletResponse response) throws IOException {
+        log.info("Incoming click request for Ad ID: {}", id);
+        
         AdsSet adsSet = adsSetRepository.findById(id).orElse(null);
         
         if (adsSet == null || adsSet.getCtaUrl() == null) {
+            log.warn("Ad not found or missing URL for ID: {}", id);
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
 
-        // Increment clicks
-        // Using direct repo save for MVP simple tracking
+        // Increment clicks safely
         synchronized(this) { 
-            // Minimal concurrency protection, ideally DB atomic increment
-            adsSet.setClicks(adsSet.getClicks() + 1);
+            long currentClicks = adsSet.getClicks() != null ? adsSet.getClicks() : 0L;
+            adsSet.setClicks(currentClicks + 1);
             adsSetRepository.save(adsSet);
+            log.info("Click counted for Ad {}. Total clicks: {}", id, adsSet.getClicks());
         }
         
-        log.info("Redirecting click for ad {} to {}", id, adsSet.getCtaUrl());
+        // Prevent caching
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
+        response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
+        response.setDateHeader("Expires", 0); // Proxies.
+
+        log.info("Redirecting to: {}", adsSet.getCtaUrl());
         response.sendRedirect(adsSet.getCtaUrl());
     }
 }

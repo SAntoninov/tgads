@@ -85,4 +85,9 @@ public class AdsSet {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    @com.fasterxml.jackson.annotation.JsonProperty("campaignId")
+    public Long getCampaignId() {
+        return campaign != null ? campaign.getId() : null;
+    }
 }

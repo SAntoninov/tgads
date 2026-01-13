@@ -123,11 +123,17 @@ public class AdDispatcherService {
             SendPhoto request = new SendPhoto(channel.getTelegramChatId(), ad.getImageFileId())
                     .caption(ad.getText());
             if (inlineKeyboard != null) request.replyMarkup(inlineKeyboard);
-            bot.execute(request);
+            com.pengrad.telegrambot.response.BaseResponse response = bot.execute(request);
+            if (!response.isOk()) {
+                log.error("Failed to send Photo Ad: {}", response.description());
+            }
         } else {
             SendMessage request = new SendMessage(channel.getTelegramChatId(), ad.getText());
             if (inlineKeyboard != null) request.replyMarkup(inlineKeyboard);
-            bot.execute(request);
+            com.pengrad.telegrambot.response.BaseResponse response = bot.execute(request);
+            if (!response.isOk()) {
+                log.error("Failed to send Text Ad: {}", response.description());
+            }
         }
 
         // Update Stats

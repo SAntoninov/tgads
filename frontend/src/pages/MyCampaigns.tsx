@@ -59,8 +59,10 @@ export default function MyCampaigns() {
     return (
         <div className="animate-fade-in">
             <div className="page-header">
-                <h1 className="page-title">📊 Мои кампании</h1>
-                <p className="page-subtitle">Отслеживайте статистику и статус рекламы</p>
+                <div>
+                    <h1 className="page-title">📊 Мои кампании</h1>
+                    <p className="page-subtitle">Отслеживайте статистику и статус рекламы</p>
+                </div>
             </div>
 
             {/* Overall stats */}
