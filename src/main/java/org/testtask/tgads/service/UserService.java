@@ -57,7 +57,7 @@ public class UserService {
     }
 
     @Transactional
-    public User addBalance(Long userId, BigDecimal amount) {
+    public User addBalanceById(Long userId, BigDecimal amount) {
         User user = getUserById(userId);
         user.setBalance(user.getBalance().add(amount));
         log.info("Added {} to balance for user id {}", amount, userId);

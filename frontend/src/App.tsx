@@ -5,6 +5,7 @@ import CreateCampaign from './pages/CreateCampaign'
 import MyCampaigns from './pages/MyCampaigns'
 import Budget from './pages/Budget'
 import Support from './pages/Support'
+import MyChannels from './pages/MyChannels'
 import { useUserStore } from './store/userStore'
 import { useTelegram } from './hooks/useTelegram'
 
@@ -68,6 +69,7 @@ function App() {
                     <Route index element={<Navigate to="/campaigns/create" replace />} />
                     <Route path="campaigns/create" element={<CreateCampaign />} />
                     <Route path="campaigns" element={<MyCampaigns />} />
+                    <Route path="channels" element={<MyChannels />} />
                     <Route path="budget" element={<Budget />} />
                     <Route path="support" element={<Support />} />
                 </Route>

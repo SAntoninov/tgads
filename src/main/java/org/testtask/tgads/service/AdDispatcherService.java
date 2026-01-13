@@ -103,7 +103,7 @@ public class AdDispatcherService {
                 adsSetRepository.save(ad);
                 
                 // Pay the channel owner (Mock: 0.50 share)
-                userService.addBalance(channel.getUser().getId(), new BigDecimal("0.50"));
+                userService.addBalanceById(channel.getUser().getId(), new BigDecimal("0.50"));
 
             } catch (Exception e) {
                 log.error("Failed to dispatch ad to channel {}", channel.getId(), e);

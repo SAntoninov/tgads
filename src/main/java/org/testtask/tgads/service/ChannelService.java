@@ -2,6 +2,7 @@ package org.testtask.tgads.service;
 
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.Chat;
+import com.pengrad.telegrambot.model.ChatFullInfo;
 import com.pengrad.telegrambot.model.ChatMember;
 import com.pengrad.telegrambot.request.GetChat;
 import com.pengrad.telegrambot.request.GetChatAdministrators;
@@ -45,10 +46,10 @@ public class ChannelService {
         if (!chatResponse.isOk()) {
             throw new RuntimeException("Channel not found or bot has no access: " + chatResponse.description());
         }
-        Chat chat = chatResponse.chat();
+        ChatFullInfo chat = chatResponse.chat();
         
         // 2. Verify it is a channel
-        if (chat.type() != Chat.Type.channel) {
+        if (chat.type() != ChatFullInfo.Type.channel) {
              throw new RuntimeException("This is not a channel");
         }
 

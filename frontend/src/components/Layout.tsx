@@ -8,6 +8,7 @@ export default function Layout() {
     const navItems = [
         { path: '/campaigns/create', icon: '➕', label: 'Создать' },
         { path: '/campaigns', icon: '📊', label: 'Кампании' },
+        { path: '/channels', icon: '📢', label: 'Каналы' },
         { path: '/budget', icon: '💰', label: 'Бюджет' },
         { path: '/support', icon: '💬', label: 'Поддержка' },
     ]
